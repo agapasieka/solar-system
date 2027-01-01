@@ -5,8 +5,9 @@ FROM node:26.15.1-alpine AS vendor
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
-RUN mkdir -p /out/vendor \
- && cp node_modules/three/build/three.module.js node_modules/three/build/three.core.js node_modules/three/LICENSE /out/vendor/
+# three.js build + the addons main.js uses, with the bare 'three' import rewritten to a relative path
+COPY scripts/vendor.sh ./
+RUN sh vendor.sh /out/vendor
 
 # ---- stage 2: unprivileged nginx (non-root, listens on 8080)
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine
@@ -34,7 +35,7 @@ COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY docker-entrypoint.d/40-solar-config.sh /docker-entrypoint.d/40-solar-config.sh
 COPY index.html /usr/share/nginx/html/index.html
-COPY src/main.js src/style.css /usr/share/nginx/html/
+COPY src/main.js src/ephemeris.js src/style.css /usr/share/nginx/html/
 COPY --from=vendor /out/vendor/ /usr/share/nginx/html/vendor/
 
 EXPOSE 8080
