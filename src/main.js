@@ -411,6 +411,7 @@ const JD_2050 = julianDate(new Date('2050-01-01T00:00:00Z'));
 let simJD = julianDate(new Date());
 let orbitJD = simJD;
 let playing = !still();
+let userPaused = false; // the user's own Pause survives reduced-motion toggles
 
 const dateEl = document.getElementById('sim-date');
 const playBtn = document.getElementById('btn-play');
@@ -436,7 +437,7 @@ function syncButtons() {
   stars.material.uniforms.uTwinkle.value = rm ? 0 : 1;
 }
 
-playBtn.addEventListener('click', () => { playing = !playing; syncButtons(); });
+playBtn.addEventListener('click', () => { playing = !playing; userPaused = !playing; syncButtons(); });
 todayBtn.addEventListener('click', () => {
   simJD = julianDate(new Date());
   placePlanets(simJD);
@@ -495,7 +496,7 @@ controls.addEventListener('change', requestRender);
 window.addEventListener('resize', () => { resize(); requestRender(); });
 // If the user toggles the OS setting while the page is open, restart or freeze accordingly.
 reduceMotion.addEventListener('change', () => {
-  if (still()) { simJD = julianDate(new Date()); placePlanets(simJD); } else { playing = true; }
+  if (still()) { simJD = julianDate(new Date()); placePlanets(simJD); } else { playing = !userPaused; }
   start();
 });
 
