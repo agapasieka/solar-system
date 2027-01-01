@@ -12,9 +12,14 @@ RUN mkdir -p /out/vendor \
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine
 
 ARG APP_VERSION=dev
+ARG REVISION=unknown
+ARG CREATED=unknown
 LABEL org.opencontainers.image.title="solar-system" \
       org.opencontainers.image.description="Small three.js solar-system page served by unprivileged nginx" \
       org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.revision="${REVISION}" \
+      org.opencontainers.image.created="${CREATED}" \
+      org.opencontainers.image.url="https://github.com/agapasieka/solar-system" \
       org.opencontainers.image.source="https://github.com/agapasieka/solar-system" \
       org.opencontainers.image.licenses="MIT"
 
@@ -26,6 +31,7 @@ ENV APP_VERSION=${APP_VERSION} \
     SUN_COLOR=#ffb347
 
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY docker-entrypoint.d/40-solar-config.sh /docker-entrypoint.d/40-solar-config.sh
 COPY index.html /usr/share/nginx/html/index.html
 COPY src/main.js src/style.css /usr/share/nginx/html/
