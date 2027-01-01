@@ -1,0 +1,12 @@
+html, body { margin: 0; height: 100%; background: #05060f; overflow: hidden; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.labels {
+  position: fixed; top: 1rem; left: 1rem; margin: 0; padding: .75rem 1rem;
+  display: grid; gap: .35rem; min-width: 12rem;
+  font: 16px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #f4f6ff; background: rgba(5, 6, 15, .78);
+  border: 1px solid rgba(244, 246, 255, .35); border-radius: .5rem;
+}
+.labels div { display: flex; justify-content: space-between; gap: 1.5rem; }
+.labels dt { color: #b9c0e0; }
+.labels dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }

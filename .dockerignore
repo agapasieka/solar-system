@@ -1,0 +1,9 @@
+.git
+.github
+.superpowers
+node_modules
+scripts
+README.md
+LICENSE
+Dockerfile
+.dockerignore
