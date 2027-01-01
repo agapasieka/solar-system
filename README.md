@@ -79,6 +79,29 @@ smoke-test. Tags are immutable: a fix is a new tag.
 Repo secrets needed for releases: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (a token scoped to this
 one Docker Hub repository).
 
+## Deploy (GitOps)
+
+`deploy/` is this app's deploy config for the home lab, read by Argo CD (ApplicationSet
+`appsets/apps/solar-system.yaml` in [infra-argocd](https://github.com/agapasieka/infra-argocd)):
+
+```
+deploy/base/default.yaml                       `argocd.chart.targetRevision` (the version of chart `microservice`
+                                               from infra-helm-charts) + the values every env shares
+deploy/clusters/workloads/dev/values.yaml      dev: image tag, colours, host solar-dev.localhost
+deploy/clusters/workloads/staging/values.yaml  staging: image tag, colours, host solar-staging.localhost
+```
+
+Each `deploy/clusters/<cluster>/<env>/` folder becomes an Application `solar-system-<env>` on cluster
+`k3d-<cluster>`, namespace `<env>` (AppProject `apps`: only `k3d-workloads` `dev`/`staging`). Only the chart
+version and the values come from here; the chart source, namespace labels, project and sync options are fixed in the
+ApplicationSet (any other `argocd:` key fails its render). Argo CD tracks `master`: **merging a change under `deploy/` deploys it**
+(a `base/default.yaml` change hits every env). Promote by changing `image.tag` in the env's `values.yaml`
+in a PR. Pull requests that only touch `deploy/` skip the image build and smoke test (`paths-ignore`).
+Keys must match the chart's `microservice/values.yaml` (>= 0.3.0 for `httpRoute`); check with
+`helm template t ../infra-helm-charts/microservice -f deploy/base/default.yaml -f deploy/clusters/workloads/dev/values.yaml`.
+Pods must pass Pod Security `restricted` (the namespaces enforce it): keep the security contexts in
+`deploy/base/default.yaml`.
+
 ## License
 
 MIT

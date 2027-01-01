@@ -1,0 +1,76 @@
+# solar-system deploy config: base/default.yaml (chart + defaults) + clusters/<cluster>/<env>/values.yaml (per env).
+# Generated into Applications solar-system-<env> by infra-argocd appsets/apps/solar-system.yaml (cluster k3d-<cluster>,
+# namespace <env>, AppProject apps). Argo CD tracks this repo at HEAD: merging to master deploys.
+# `argocd:` is read by the ApplicationSet and may hold only chart.targetRevision: the version of chart microservice
+# (infra-helm-charts, >= 0.3.0 for httpRoute). The chart source, project, namespace labels and sync options are fixed
+# in the ApplicationSet; any other key here fails its render. The chart ignores this block.
+argocd:
+  chart:
+    targetRevision: HEAD
+
+# Chart values (infra-helm-charts microservice/values.yaml), shared by every env.
+nameOverride: solar-system
+fullnameOverride: solar-system  # Service solar-system.<env>, whatever the Argo release name is
+
+image:
+  repository: agi83/solar-system
+  tag: ""  # every clusters/<cluster>/<env>/values.yaml MUST set image.tag (empty renders "agi83/solar-system:")
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+  targetPort: 8080  # nginx in the image listens on 8080 (runs as uid 101)
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+# ConfigMap changes (configMap.data per env) restart the pods through Reloader (strategy: annotations).
+reloader:
+  enabled: true
+
+# PSA "restricted" profile: non-root uid 101, no privilege escalation, no capabilities, RuntimeDefault seccomp,
+# read-only root filesystem with /tmp as the only writable path.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  runAsGroup: 101  # the image's nginx group
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+  seccompProfile:
+    type: RuntimeDefault
+tmpDir:
+  enabled: true
+
+# Only the gateway (namespace gateway) may reach the pods, on 8080; no egress.
+networkPolicy:
+  enabled: true
+  ingressNamespaces:
+    - gateway
+
+# Host on Gateway lab: HTTPRoute solar-system on listener httpRoute.sectionName. TLS ends at the gateway; plain HTTP
+# to the pod. Each env sets hostname + sectionName; the listener and its Certificate are the platform's
+# (infra-argocd clusters/workloads/gateway/values.yaml, certificate: true).
+httpRoute:
+  enabled: true

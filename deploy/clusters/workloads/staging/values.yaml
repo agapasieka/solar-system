@@ -1,0 +1,11 @@
+# staging on k3d-workloads (namespace staging): one version behind dev; promote by changing the tag.
+image:
+  tag: v1.0.0
+configMap:
+  data:
+    CLUSTER_NAME: workloads
+    ENVIRONMENT: staging
+    PLANET_COLOR: "#4da3ff"
+httpRoute:
+  hostname: solar-staging.localhost
+  sectionName: solar-staging
