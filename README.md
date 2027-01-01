@@ -85,15 +85,16 @@ one Docker Hub repository).
 `appsets/apps/solar-system.yaml` in [infra-argocd](https://github.com/agapasieka/infra-argocd)):
 
 ```
-deploy/base/default.yaml                       chart reference (`argocd:` block, chart `microservice` from
-                                               infra-helm-charts) + the values every env shares
+deploy/base/default.yaml                       `argocd.chart.targetRevision` (the version of chart `microservice`
+                                               from infra-helm-charts) + the values every env shares
 deploy/clusters/workloads/dev/values.yaml      dev: image tag, colours, host solar-dev.localhost
 deploy/clusters/workloads/staging/values.yaml  staging: image tag, colours, host solar-staging.localhost
 ```
 
 Each `deploy/clusters/<cluster>/<env>/` folder becomes an Application `solar-system-<env>` on cluster
 `k3d-<cluster>`, namespace `<env>` (AppProject `apps`: only `k3d-workloads` `dev`/`staging`). Only the chart
-reference and the values come from here; namespace labels, project and sync options are fixed in the ApplicationSet. Argo CD tracks `master`: **merging a change under `deploy/` deploys it**
+version and the values come from here; the chart source, namespace labels, project and sync options are fixed in the
+ApplicationSet (any other `argocd:` key fails its render). Argo CD tracks `master`: **merging a change under `deploy/` deploys it**
 (a `base/default.yaml` change hits every env). Promote by changing `image.tag` in the env's `values.yaml`
 in a PR. Pull requests that only touch `deploy/` skip the image build and smoke test (`paths-ignore`).
 Keys must match the chart's `microservice/values.yaml` (>= 0.3.0 for `httpRoute`); check with

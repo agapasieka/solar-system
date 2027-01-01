@@ -1,12 +1,11 @@
 # solar-system deploy config: base/default.yaml (chart + defaults) + clusters/<cluster>/<env>/values.yaml (per env).
 # Generated into Applications solar-system-<env> by infra-argocd appsets/apps/solar-system.yaml (cluster k3d-<cluster>,
 # namespace <env>, AppProject apps). Argo CD tracks this repo at HEAD: merging to master deploys.
-# `argocd:` is read by the ApplicationSet: only the chart reference (project, destination, namespace labels and sync
-# options are fixed in the ApplicationSet). The chart ignores it.
+# `argocd:` is read by the ApplicationSet and may hold only chart.targetRevision: the version of chart microservice
+# (infra-helm-charts, >= 0.3.0 for httpRoute). The chart source, project, namespace labels and sync options are fixed
+# in the ApplicationSet; any other key here fails its render. The chart ignores this block.
 argocd:
   chart:
-    repoURL: https://github.com/agapasieka/infra-helm-charts.git
-    path: microservice  # chart microservice >= 0.3.0 (httpRoute)
     targetRevision: HEAD
 
 # Chart values (infra-helm-charts microservice/values.yaml), shared by every env.
