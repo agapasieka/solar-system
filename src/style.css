@@ -10,3 +10,30 @@ html, body { margin: 0; height: 100%; background: #05060f; overflow: hidden; }
 .labels div { display: flex; justify-content: space-between; gap: 1.5rem; }
 .labels dt { color: #b9c0e0; }
 .labels dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* v2: planet name labels (CSS2DRenderer layer) and the date / time-lapse panel */
+.label-layer { position: fixed; inset: 0; pointer-events: none; }
+.planet-label {
+  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 3px; white-space: nowrap;
+  background: rgba(2, 3, 10, .55); text-shadow: 0 0 4px #02030a;
+}
+.hud {
+  position: fixed; left: 1rem; bottom: 1rem; margin: 0; padding: .75rem 1rem;
+  font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #f4f6ff; background: rgba(5, 6, 15, .78);
+  border: 1px solid rgba(244, 246, 255, .35); border-radius: .5rem;
+}
+.hud p { margin: 0 0 .35rem; }
+.hud-date { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.hud-utc { font-size: 13px; font-weight: 500; color: #b9c0e0; }
+.hud-src { color: #b9c0e0; }
+.hud-buttons { display: flex; gap: .5rem; margin-top: .5rem; }
+.hud button {
+  font: 600 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif; min-width: 5.5rem;
+  padding: .55rem .9rem; color: #f4f6ff; background: rgba(244, 246, 255, .08);
+  border: 1px solid rgba(244, 246, 255, .45); border-radius: .35rem; cursor: pointer;
+}
+.hud button:hover { background: rgba(244, 246, 255, .18); }
+.hud button:focus-visible { outline: 2px solid #f4f6ff; outline-offset: 2px; }
+.hud button:disabled { opacity: .45; cursor: not-allowed; }
