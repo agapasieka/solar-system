@@ -1,6 +1,6 @@
 # staging on k3d-workloads (namespace staging): one version behind dev; promote by changing the tag.
 image:
-  tag: v1.0.0
+  tag: v2.0.0
 configMap:
   data:
     CLUSTER_NAME: workloads
