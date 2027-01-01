@@ -28,7 +28,7 @@ looks different in dev and staging, and the version on screen is the image tag.
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 \
   -e CLUSTER_NAME=my-cluster -e ENVIRONMENT=dev -e PLANET_COLOR='#ff8c42' \
-  agi83/solar-system:v1.0.0
+  agi83/solar-system:v2.0.0
 ```
 
 Then open <http://127.0.0.1:8080>.
