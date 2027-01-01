@@ -1,15 +1,13 @@
 # solar-system deploy config: base/default.yaml (chart + defaults) + clusters/<cluster>/<env>/values.yaml (per env).
 # Generated into Applications solar-system-<env> by infra-argocd appsets/apps/solar-system.yaml (cluster k3d-<cluster>,
 # namespace <env>, AppProject apps). Argo CD tracks this repo at HEAD: merging to master deploys.
-# `argocd:` is read by the ApplicationSet (chart reference, sync options); the chart ignores it.
+# `argocd:` is read by the ApplicationSet: only the chart reference (project, destination, namespace labels and sync
+# options are fixed in the ApplicationSet). The chart ignores it.
 argocd:
   chart:
     repoURL: https://github.com/agapasieka/infra-helm-charts.git
     path: microservice  # chart microservice >= 0.3.0 (httpRoute)
     targetRevision: HEAD
-  serverSideDiff: true
-  serverSideApply: true  # Reloader's pod-template annotation stays unowned by Argo, so selfHeal leaves it
-  podSecurity: restricted  # the namespace's Pod Security labels (managedNamespaceMetadata)
 
 # Chart values (infra-helm-charts microservice/values.yaml), shared by every env.
 nameOverride: solar-system
@@ -72,8 +70,8 @@ networkPolicy:
   ingressNamespaces:
     - gateway
 
-# Host on Gateway lab: HTTPRoute solar-system on listener httpRoute.sectionName + Certificate
-# <sectionName>-gateway-tls in namespace gateway (lab-ca). TLS ends at the gateway; plain HTTP to the pod.
-# Each env sets hostname + sectionName; the listener is in infra-argocd clusters/workloads/gateway/values.yaml.
+# Host on Gateway lab: HTTPRoute solar-system on listener httpRoute.sectionName. TLS ends at the gateway; plain HTTP
+# to the pod. Each env sets hostname + sectionName; the listener and its Certificate are the platform's
+# (infra-argocd clusters/workloads/gateway/values.yaml, certificate: true).
 httpRoute:
   enabled: true

@@ -92,7 +92,8 @@ deploy/clusters/workloads/staging/values.yaml  staging: image tag, colours, host
 ```
 
 Each `deploy/clusters/<cluster>/<env>/` folder becomes an Application `solar-system-<env>` on cluster
-`k3d-<cluster>`, namespace `<env>`. Argo CD tracks `master`: **merging a change under `deploy/` deploys it**
+`k3d-<cluster>`, namespace `<env>` (AppProject `apps`: only `k3d-workloads` `dev`/`staging`). Only the chart
+reference and the values come from here; namespace labels, project and sync options are fixed in the ApplicationSet. Argo CD tracks `master`: **merging a change under `deploy/` deploys it**
 (a `base/default.yaml` change hits every env). Promote by changing `image.tag` in the env's `values.yaml`
 in a PR. Pull requests that only touch `deploy/` skip the image build and smoke test (`paths-ignore`).
 Keys must match the chart's `microservice/values.yaml` (>= 0.3.0 for `httpRoute`); check with
