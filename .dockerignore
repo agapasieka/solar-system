@@ -3,6 +3,8 @@
 .superpowers
 node_modules
 scripts
+!scripts/vendor.sh
+test
 README.md
 LICENSE
 Dockerfile

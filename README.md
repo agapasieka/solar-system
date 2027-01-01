@@ -4,14 +4,31 @@ A small 3D solar-system page (three.js) served by unprivileged nginx. It is the 
 home-lab Kubernetes platform: colours and labels come from environment variables, so the same image
 looks different in dev and staging, and the version on screen is the image tag.
 
-v1.0.0 shows the sun and four inner planets.
+## What you see (v2)
+
+- **The real sky, today.** All eight planets, Mercury to Neptune, each labelled, at their real
+  heliocentric positions for the date on screen. Positions come from the Keplerian elements of JPL's
+  [Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html), Table 1
+  (J2000 ecliptic, valid 1800–2050), with Kepler's equation solved in `src/ephemeris.js`. Accuracy is
+  well under 1° in that window (the unit tests check against JPL Horizons: worst case ~0.15°, Saturn).
+  No network call at runtime: the maths runs in the browser from the browser clock.
+- **Compressed distances, enlarged planets.** Directions (longitude and latitude) are real; distances
+  are drawn as `8 × r_au^0.5` so Neptune fits on screen, and planet sizes as `radius^0.45`
+  (Jupiter biggest, Mercury smallest). Orbits are the real ellipses, compressed the same way.
+- **Time-lapse.** After loading on today's positions, time runs at one Earth year per 20 seconds; the
+  simulated date (UTC) is shown. **Pause/Play** and **Today** buttons (keyboard usable). Past 2050,
+  where the elements stop being valid, the clock wraps back to today.
+- **Sky.** A few thousand stars tinted by temperature (blue-white to orange), a Milky Way band along
+  the real galactic plane, gentle twinkle, and a sun that glows (bloom). Drag to orbit, scroll to zoom.
+- **Reduced motion** (`prefers-reduced-motion: reduce`): one still frame of today's sky, no
+  time-lapse, no twinkle, no camera drift; dragging still works.
 
 ## Run it
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 \
   -e CLUSTER_NAME=my-cluster -e ENVIRONMENT=dev -e PLANET_COLOR='#ff8c42' \
-  agi83/solar-system:v1.0.0
+  agi83/solar-system:v2.0.0
 ```
 
 Then open <http://127.0.0.1:8080>.
@@ -20,26 +37,37 @@ Then open <http://127.0.0.1:8080>.
 |----------------|-----------|--------------------------|
 | `CLUSTER_NAME` | `local`   | shown on screen          |
 | `ENVIRONMENT`  | `local`   | shown on screen          |
-| `PLANET_COLOR` | `#4da3ff` | base planet colour       |
-| `SUN_COLOR`    | `#ffb347` | sun colour               |
+| `PLANET_COLOR` | `#4da3ff` | orbit lines and planet name labels (planets keep real colours) |
+| `SUN_COLOR`    | `#ffb347` | sun colour and its glow  |
 
 The version comes from the build arg `APP_VERSION` (the git tag) and is also the OCI label
 `org.opencontainers.image.version`.
 
 ## How it is built
 
-- `Dockerfile` is multi-stage. Stage 1 (`node:alpine`) runs `npm ci` against the lockfile and copies
-  the pinned three.js files. Stage 2 is `nginxinc/nginx-unprivileged:<version>-alpine`: non-root, port 8080.
+- `Dockerfile` is multi-stage. Stage 1 (`node:alpine`) runs `npm ci` against the lockfile and
+  `scripts/vendor.sh`, which copies the pinned three.js build plus the addons used (OrbitControls,
+  CSS2DRenderer, EffectComposer/UnrealBloomPass/OutputPass and their dependencies) to `vendor/`, rewriting
+  the addons' bare `'three'` import to a relative path (the CSP allows no import map). Stage 2 is `nginxinc/nginx-unprivileged:<version>-alpine`: non-root, port 8080.
 - `docker-entrypoint.d/40-solar-config.sh` renders `/config.js` (`window.SOLAR = {...}`) from the env
   vars each time the container starts, so changing a colour never needs a rebuild.
 - `nginx/default.conf` serves the page, `GET /healthz` (200) and a strict CSP (`default-src 'self'`):
   three.js is served from the image, nothing is loaded from a CDN, and the page works offline.
-- `prefers-reduced-motion: reduce` freezes the orbits and the camera.
 
 ## Test
 
 ```sh
-scripts/smoke.sh   # builds the image, runs it on 127.0.0.1:18080, checks healthz, config, CSP, non-root, no external URLs
+npm test           # node --test: ephemeris vs JPL Horizons at 2000-01-01 and 2027-01-01 (1.0 deg, 1 %)
+scripts/smoke.sh   # builds the image, runs it on 127.0.0.1:18080, checks healthz, config, CSP, non-root,
+                   # addons served without bare 'three' imports, no external URLs
+                   # (PORT=... PORT2=... scripts/smoke.sh if 18080/18081 are taken)
+```
+
+## Local dev (without Docker)
+
+```sh
+npm ci && scripts/vendor.sh src/vendor && cp index.html src/
+python3 -m http.server -d src -b 127.0.0.1 8000   # config.js 404s; main.js falls back to defaults
 ```
 
 ## Release

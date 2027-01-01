@@ -7,12 +7,20 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="scene" aria-label="Animated 3D solar system with a sun and four inner planets" role="img"></canvas>
+  <canvas id="scene" role="img" aria-label="3D solar system: the sun and the eight planets, Mercury to Neptune, at their real positions for the date shown, computed from JPL orbital elements, in front of a starfield with the Milky Way. Distances are compressed and planets enlarged. Drag to orbit, scroll to zoom."></canvas>
   <dl class="labels" aria-label="Deployment details">
     <div><dt>Cluster</dt><dd id="lbl-cluster">-</dd></div>
     <div><dt>Environment</dt><dd id="lbl-env">-</dd></div>
     <div><dt>Version</dt><dd id="lbl-version">-</dd></div>
   </dl>
+  <section class="hud" aria-label="Simulated date">
+    <p class="hud-date"><time id="sim-date">-</time> <span class="hud-utc">UTC</span></p>
+    <p class="hud-src">positions: real (JPL) · <span id="sim-note">1 year per 20 s</span></p>
+    <div class="hud-buttons">
+      <button type="button" id="btn-play" aria-label="Pause time-lapse">Pause</button>
+      <button type="button" id="btn-today" aria-label="Today: jump to today's positions">Today</button>
+    </div>
+  </section>
   <script src="config.js"></script>
   <script type="module" src="main.js"></script>
 </body>
