@@ -6,14 +6,17 @@ set -eu
 # JSON-string escape: backslash, double quote, and strip control characters.
 esc() { printf '%s' "$1" | tr -d '\000-\037' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
 
+nl=$(printf '\n_'); nl=${nl%_}; cr=$(printf '\r')
 # Validate: invalid -> baked default + one warning (variable NAME only, never the raw value).
 check_color() { # check_color VAR default
   eval "v=\${$1:-$2}"
+  case "$v" in *"$nl"*|*"$cr"*) v=__invalid__ ;; esac
   if printf '%s' "$v" | grep -Eq '^#[0-9a-fA-F]{6}$'; then eval "$1=\$v"; else
     echo "40-solar-config.sh: WARNING: invalid $1, using default $2" >&2; eval "$1=$2"; fi
 }
 check_name() { # check_name VAR default
   eval "v=\${$1:-$2}"
+  case "$v" in *"$nl"*|*"$cr"*) v=__invalid__ ;; esac
   if printf '%s' "$v" | grep -Eq '^[A-Za-z0-9._-]{1,63}$'; then eval "$1=\$v"; else
     echo "40-solar-config.sh: WARNING: invalid $1, using default $2" >&2; eval "$1=$2"; fi
 }

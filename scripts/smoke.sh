@@ -51,6 +51,15 @@ fallbacks() { # invalid / hostile env values fall back to defaults
   [[ "$c" == *'planetColor: "#4da3ff"'* && "$c" == *'clusterName: "local"'* && "$c" == *'environment: "local"'* ]] \
     && [[ "$logs" == *'invalid PLANET_COLOR'* && "$logs" != *'alert(1)'* ]]
 }
+multiline_empty() { # newline in a colour, empty name: fall back to defaults
+  local n="$NAME-bad" c
+  docker run -d --name "$n" -p "127.0.0.1:18081:8080" -e PLANET_COLOR=$'#aabbcc\nred' \
+    -e SUN_COLOR=$'#aabbcc\r' -e CLUSTER_NAME= "$IMG" >/dev/null
+  for _ in $(seq 1 30); do curl -fs -o /dev/null "http://127.0.0.1:18081/healthz" && break; sleep 0.5; done
+  c="$(curl -s http://127.0.0.1:18081/config.js)"
+  docker rm -f "$n" >/dev/null 2>&1
+  [[ "$c" == *'planetColor: "#4da3ff"'* && "$c" == *'sunColor: "#ffb347"'* && "$c" == *'clusterName: "local"'* ]]
+}
 serves_index() { [ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/")" = "200" ] && curl -s "$BASE/" | grep -q 'id="scene"'; }
 serves_three() { [ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/vendor/three.module.js")" = "200" ]; }
 no_external() {
@@ -81,6 +90,7 @@ check "OCI labels (version, revision, created, source, url) are ours" has_labels
 check "Cache-Control: no-cache on app files, no-store on config.js" no_cache
 check "CSP on every location" csp_everywhere
 check "invalid/hostile env values fall back to defaults with a warning" fallbacks
+check "multi-line colour and empty name fall back to defaults" multiline_empty
 check "/ serves the page (200, canvas present)" serves_index
 check "three.js is served from the image" serves_three
 check "no external URLs in served files" no_external
