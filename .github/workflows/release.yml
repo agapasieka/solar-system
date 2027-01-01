@@ -3,6 +3,8 @@ name: release
 on:
   pull_request:
     branches: [master]
+    # deploy/ is Argo CD config (values), not the image: a promotion PR needs no image build.
+    paths-ignore: ['deploy/**']
   push:
     tags: ['v*']
 

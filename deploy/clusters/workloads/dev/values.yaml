@@ -1,0 +1,11 @@
+# dev on k3d-workloads (namespace dev): newest version. Changing configMap.data rolls the pod (Reloader).
+image:
+  tag: v2.0.0
+configMap:
+  data:
+    CLUSTER_NAME: workloads
+    ENVIRONMENT: dev
+    PLANET_COLOR: "#ff8c42"
+httpRoute:
+  hostname: solar-dev.localhost
+  sectionName: solar-dev
