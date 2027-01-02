@@ -101,6 +101,8 @@ Keys must match the chart's `microservice/values.yaml` (>= 0.3.0 for `httpRoute`
 `helm template t ../infra-helm-charts/microservice -f deploy/base/default.yaml -f deploy/clusters/workloads/dev/values.yaml`.
 Pods must pass Pod Security `restricted` (the namespaces enforce it): keep the security contexts in
 `deploy/base/default.yaml`.
+CI (`.github/workflows/lint.yml`, job `deploy`) renders `deploy/` the way the ApplicationSet does and fails on a broken
+render or an env without `image.tag`. The lint `deploy` job is path-filtered — don't make it a required check.
 
 ## License
 
