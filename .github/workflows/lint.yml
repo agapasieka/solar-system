@@ -1,0 +1,38 @@
+name: lint
+
+# deploy/ is live: Argo CD (infra-argocd appsets/apps/solar-system.yaml) deploys master's deploy/ to dev and staging,
+# so a broken values file must fail here, not in Argo CD. Hosted runner only: no cluster, no secrets.
+# Tool versions and checksums: .github/scripts/install-tools.sh. App code changes are checked by release.yml.
+on:
+  pull_request:
+    branches: [master]
+    paths: ['deploy/**', '.github/**']
+  push:
+    branches: [master]
+    paths: ['deploy/**', '.github/**']
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Render deploy/ as the ApplicationSet does (chart microservice at argocd.chart.targetRevision), kubeconform it,
+    # and fail on an env without image.tag.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/scripts/install-tools.sh helm kubeconform yq
+      - run: .github/scripts/render-deploy.sh
+
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/scripts/install-tools.sh actionlint shellcheck
+      # actionlint runs shellcheck on every run: block; the scripts get their own pass.
+      - run: actionlint
+      - run: shellcheck .github/scripts/*.sh
